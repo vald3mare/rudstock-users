@@ -12,7 +12,7 @@ func (s *userService) ChangePassword(ctx context.Context, userID uuid.UUID, in m
 	if s.accounts == nil {
 		return models.ErrAccountManagementUnavailable
 	}
-	if err := s.accounts.ChangePassword(ctx, userID, in.SessionID, in.OldPassword, in.NewPassword); err != nil {
+	if err := s.accounts.ChangePassword(ctx, userID, in.OldPassword, in.NewPassword); err != nil {
 		return fmt.Errorf("change account password: %w", err)
 	}
 	return nil

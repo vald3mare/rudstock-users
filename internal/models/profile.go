@@ -8,14 +8,14 @@ type Profile struct {
 	Phone string
 }
 
-// ProfilePatch содержит изменения профиля. nil оставляет поле без изменений.
+// ProfilePatch содержит изменения профиля. nil оставляет поле без изменений
 type ProfilePatch struct {
 	Name  *string
 	Phone *string
 }
 
 // UpdateProfileInput содержит поля профиля, доступные для изменения
-// nil оставляет поле без изменений.
+// nil оставляет поле без изменений
 type UpdateProfileInput struct {
 	Name  *string
 	Phone *string
@@ -25,5 +25,4 @@ type UpdateProfileInput struct {
 type ChangePasswordInput struct {
 	OldPassword string
 	NewPassword string
-	SessionID   uuid.UUID // ID текущей сессии из проверенного токена
 }

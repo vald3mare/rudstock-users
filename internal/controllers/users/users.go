@@ -5,7 +5,6 @@ import (
 
 	"github.com/vald3mare/rudstock-platform/errs"
 	"github.com/vald3mare/rudstock-platform/httpx"
-	"github.com/vald3mare/rudstock-users/internal/infrastructure/auth"
 	"github.com/vald3mare/rudstock-users/internal/services/users"
 )
 
@@ -15,14 +14,6 @@ type UserHandler struct {
 
 func NewUserHandler(svc users.UserService) *UserHandler {
 	return &UserHandler{svc: svc}
-}
-
-func currentIdentity(w http.ResponseWriter, r *http.Request) (auth.Identity, bool) {
-	identity, ok := auth.IdentityFrom(r.Context())
-	if !ok {
-		httpx.WriteError(w, r, errs.Internal("identity-missing", "Internal server error", nil))
-	}
-	return identity, ok
 }
 
 func readRequest[T any](w http.ResponseWriter, r *http.Request) (*T, bool) {

@@ -16,7 +16,7 @@ type UserService interface {
 	// UpdateProfile обновляет переданные поля и возвращает профиль целиком
 	UpdateProfile(ctx context.Context, userID uuid.UUID, in models.UpdateProfileInput) (models.Profile, error)
 
-	// ChangePassword проверяет текущий пароль, меняет его и отзывает остальные сессии
+	// ChangePassword проверяет текущий пароль и меняет его
 	ChangePassword(ctx context.Context, userID uuid.UUID, in models.ChangePasswordInput) error
 
 	// DeleteAccount подтверждает удаление паролем, обезличивает заказы и отзывает все сессии
@@ -63,7 +63,7 @@ type OrderRepo interface {
 }
 
 type AccountManager interface {
-	ChangePassword(ctx context.Context, userID, sessionID uuid.UUID, oldPassword, newPassword string) error
+	ChangePassword(ctx context.Context, userID uuid.UUID, oldPassword, newPassword string) error
 	DeleteAccount(ctx context.Context, userID uuid.UUID, password string) error
 }
 

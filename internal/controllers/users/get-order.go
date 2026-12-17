@@ -4,20 +4,18 @@ import (
 	"net/http"
 
 	"github.com/vald3mare/rudstock-platform/httpx"
+	"github.com/vald3mare/rudstock-users/internal/infrastructure/auth"
 )
 
 func (h *UserHandler) GetOrder(w http.ResponseWriter, r *http.Request) {
-	identity, ok := currentIdentity(w, r)
-	if !ok {
-		return
-	}
+	userID := auth.UserIDFrom(r.Context())
 
 	id, err := httpx.PathUUID(r, "id")
 	if err != nil {
 		httpx.WriteError(w, r, err)
 		return
 	}
-	order, err := h.svc.GetOrder(r.Context(), identity.UserID, id)
+	order, err := h.svc.GetOrder(r.Context(), userID, id)
 	if err != nil {
 		writeServiceError(w, r, err)
 		return
