@@ -15,14 +15,14 @@ type profileResponse struct {
 	Role          string    `json:"role"`
 }
 
-func toProfileResponse(profile models.Profile, identity auth.Identity) profileResponse {
+func toProfileResponse(profile models.Profile, account auth.AccountDetails) profileResponse {
 	return profileResponse{
 		ID:            profile.ID,
-		Email:         identity.Email,
-		EmailVerified: identity.EmailVerified,
+		Email:         account.Email,
+		EmailVerified: account.EmailVerified,
 		Name:          profile.Name,
 		Phone:         profile.Phone,
-		Role:          identity.Role,
+		Role:          account.Role,
 	}
 }
 

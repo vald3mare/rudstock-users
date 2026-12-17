@@ -4,15 +4,13 @@ import (
 	"net/http"
 
 	"github.com/vald3mare/rudstock-platform/httpx"
+	"github.com/vald3mare/rudstock-users/internal/infrastructure/auth"
 )
 
 func (h *UserHandler) ListAddresses(w http.ResponseWriter, r *http.Request) {
-	identity, ok := currentIdentity(w, r)
-	if !ok {
-		return
-	}
+	userID := auth.UserIDFrom(r.Context())
 
-	addresses, err := h.svc.ListAddresses(r.Context(), identity.UserID)
+	addresses, err := h.svc.ListAddresses(r.Context(), userID)
 	if err != nil {
 		writeServiceError(w, r, err)
 		return

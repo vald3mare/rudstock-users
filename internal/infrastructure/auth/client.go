@@ -16,12 +16,10 @@ import (
 	"github.com/vald3mare/rudstock-platform/httpx"
 )
 
-type Identity struct {
-	UserID        uuid.UUID `json:"user_id"`
-	SessionID     uuid.UUID `json:"session_id"`
-	Role          string    `json:"role"`
-	Email         *string   `json:"email"`
-	EmailVerified *bool     `json:"email_verified"`
+type AccountDetails struct {
+	Role          string  `json:"role"`
+	Email         *string `json:"email"`
+	EmailVerified *bool   `json:"email_verified"`
 }
 
 type Client struct {
@@ -29,11 +27,17 @@ type Client struct {
 	http      *http.Client
 }
 
-type identityKey struct{}
+type userIDKey struct{}
+type accountDetailsKey struct{}
 
-func IdentityFrom(ctx context.Context) (Identity, bool) {
-	identity, ok := ctx.Value(identityKey{}).(Identity)
-	return identity, ok
+// UserIDFrom возвращает ID из контекста запроса, пропущенного Middleware
+func UserIDFrom(ctx context.Context) uuid.UUID {
+	return ctx.Value(userIDKey{}).(uuid.UUID)
+}
+
+// AccountDetailsFrom возвращает данные учётной записи из Middleware
+func AccountDetailsFrom(ctx context.Context) AccountDetails {
+	return ctx.Value(accountDetailsKey{}).(AccountDetails)
 }
 
 func NewClient(baseURL string) (*Client, error) {
@@ -83,12 +87,16 @@ func (c *Client) Middleware(next http.Handler) http.Handler {
 
 		switch resp.StatusCode {
 		case http.StatusOK:
-			var identity Identity
-			if err := body.Decode(&identity); err != nil || identity.UserID == uuid.Nil || identity.SessionID == uuid.Nil {
+			var identity struct {
+				UserID uuid.UUID `json:"user_id"`
+				AccountDetails
+			}
+			if err := body.Decode(&identity); err != nil || identity.UserID == uuid.Nil {
 				writeUnavailable(w, r, errors.New("invalid identity from auth"))
 				return
 			}
-			ctx := context.WithValue(r.Context(), identityKey{}, identity)
+			ctx := context.WithValue(r.Context(), userIDKey{}, identity.UserID)
+			ctx = context.WithValue(ctx, accountDetailsKey{}, identity.AccountDetails)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		case http.StatusUnauthorized:
 			var result httpx.ErrorResponse
